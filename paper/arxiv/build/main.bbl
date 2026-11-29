@@ -1,0 +1,334 @@
+\begin{thebibliography}{40}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Chen et~al.(2024)Chen, Zhao, Liu, Bai, Lin, Zhou, and
+  Chang]{chen2024fastv}
+Liang Chen, Haozhe Zhao, Tianyu Liu, Shuai Bai, Junyang Lin, Chang Zhou, and
+  Baobao Chang.
+\newblock An image is worth 1/2 tokens after layer 2: Plug-and-play inference
+  acceleration for large vision-language models.
+\newblock In \emph{European Conference on Computer Vision (ECCV)}, 2024.
+\newblock arXiv:2403.06764.
+
+\bibitem[Zhang et~al.(2025{\natexlab{a}})Zhang, Fan, Ma, Zheng, Huang, Cheng,
+  Gudovskiy, Okuno, Nakata, Keutzer, and Zhang]{zhang2025sparsevlm}
+Yuan Zhang, Chun-Kai Fan, Junpeng Ma, Wenzhao Zheng, Tao Huang, Kuan Cheng,
+  Denis Gudovskiy, Tomoyuki Okuno, Yohei Nakata, Kurt Keutzer, and Shanghang
+  Zhang.
+\newblock {SparseVLM}: Visual token sparsification for efficient
+  vision-language model inference.
+\newblock In \emph{International Conference on Machine Learning (ICML)},
+  2025{\natexlab{a}}.
+\newblock arXiv:2410.04417.
+
+\bibitem[Shang et~al.(2025)Shang, Cai, Xu, Lee, and Yan]{shang2025prumerge}
+Yuzhang Shang, Mu~Cai, Bingxin Xu, Yong~Jae Lee, and Yan Yan.
+\newblock {LLaVA-PruMerge}: Adaptive token reduction for efficient large
+  multimodal models.
+\newblock In \emph{IEEE/CVF International Conference on Computer Vision
+  (ICCV)}, 2025.
+\newblock arXiv:2403.15388.
+
+\bibitem[Yang et~al.(2025{\natexlab{a}})Yang, Chen, Tian, Wang, Li, Yu, and
+  Jia]{yang2025visionzip}
+Senqiao Yang, Yukang Chen, Zhuotao Tian, Chengyao Wang, Jingyao Li, Bei Yu, and
+  Jiaya Jia.
+\newblock {VisionZip}: Longer is better but not necessary in vision language
+  models.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, pages 19792--19802, 2025{\natexlab{a}}.
+\newblock arXiv:2412.04467.
+
+\bibitem[Xing et~al.(2025)Xing, Huang, Dong, Lu, Zhang, Zang, Cao, He, Wang,
+  Wu, and Lin]{xing2025pyramiddrop}
+Long Xing, Qidong Huang, Xiaoyi Dong, Jiajie Lu, Pan Zhang, Yuhang Zang, Yuhang
+  Cao, Conghui He, Jiaqi Wang, Feng Wu, and Dahua Lin.
+\newblock {PyramidDrop}: Accelerating your large vision-language models via
+  pyramid visual redundancy reduction.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2025.
+\newblock arXiv:2410.17247.
+
+\bibitem[Wan et~al.(2024)Wan, Wu, Liu, Huang, Zhu, Jin, Wang, and
+  Yuan]{wan2024lookm}
+Zhongwei Wan, Ziang Wu, Che Liu, Jinfa Huang, Zhihong Zhu, Peng Jin, Longyue
+  Wang, and Li~Yuan.
+\newblock {LOOK-M}: Look-once optimization in {KV} cache for efficient
+  multimodal long-context inference.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EMNLP 2024}, pages 4065--4078, 2024.
+\newblock arXiv:2406.18139.
+
+\bibitem[Tu et~al.(2025)Tu, Vashchilenko, Lu, and Xu]{tu2025vlcache}
+Dezhan Tu, Danylo Vashchilenko, Yuzhe Lu, and Panpan Xu.
+\newblock {VL-Cache}: Sparsity and modality-aware {KV} cache compression for
+  vision-language model inference acceleration.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025.
+\newblock arXiv:2410.23317.
+
+\bibitem[{Qwen Team}(2026)]{qwen2026qwen35}
+{Qwen Team}.
+\newblock {Qwen3.5}: Towards native multimodal agents.
+\newblock \url{https://qwen.ai/blog?id=qwen3.5}, February 2026.
+
+\bibitem[Yang et~al.(2025{\natexlab{b}})Yang, Kautz, and
+  Hatamizadeh]{yang2025gdn}
+Songlin Yang, Jan Kautz, and Ali Hatamizadeh.
+\newblock Gated delta networks: Improving {Mamba2} with delta rule.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025{\natexlab{b}}.
+\newblock arXiv:2412.06464.
+
+\bibitem[{vLLM contributors}(2026)]{vllm2026fp8kv}
+{vLLM contributors}.
+\newblock [rfc]: fp8 kv cache gives little to no memory benefit on mamba/gdn
+  hybrid models.
+\newblock \url{https://github.com/vllm-project/vllm/issues/55196}, 2026.
+
+\bibitem[Afendulev et~al.(2026)Afendulev, Dontsov, Tutubalina, and
+  Korznikov]{afendulev2026recalls}
+Kirill Afendulev, Alexey Dontsov, Elena Tutubalina, and Anton Korznikov.
+\newblock What attention recalls and recurrence controls in hybrid language
+  models.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EMNLP 2026}, 2026.
+\newblock arXiv:2609.04434.
+
+\bibitem[Shin(2026)]{shin2026hybridquant}
+Minseok Shin.
+\newblock Joint {KV}-cache and recurrent-state quantization in hybrid
+  linear-attention {LLMs}, 2026.
+\newblock Unpublished manuscript; code at
+  \url{https://github.com/skytinstone/hybridquant}.
+
+\bibitem[Jiang et~al.(2026)Jiang, Deshmukh, Chumachenko, Sapra, Yu, Liu, Tao,
+  Molchanov, Kautz, and Byeon]{jiang2026stateful}
+Jindong Jiang, Amala~Sanjay Deshmukh, Kateryna Chumachenko, Karan Sapra,
+  Zhiding Yu, Guilin Liu, Andrew Tao, Pavlo Molchanov, Jan Kautz, and Wonmin
+  Byeon.
+\newblock Stateful token reduction for long-video hybrid {VLMs}.
+\newblock \emph{arXiv preprint arXiv:2603.00198}, 2026.
+
+\bibitem[Bolya et~al.(2023)Bolya, Fu, Dai, Zhang, Feichtenhofer, and
+  Hoffman]{bolya2023tome}
+Daniel Bolya, Cheng-Yang Fu, Xiaoliang Dai, Peizhao Zhang, Christoph
+  Feichtenhofer, and Judy Hoffman.
+\newblock Token merging: Your {ViT} but faster.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2023.
+\newblock arXiv:2210.09461.
+
+\bibitem[Park et~al.(2026)Park, Kwon, Piao, and Gu]{park2026dtp}
+Seong~Yeol Park, Min~Jung Kwon, Xianghua Piao, and Yeong~Hyeon Gu.
+\newblock {DTP}: Delta-guided two stage pruning for {Mamba}-based multimodal
+  large language models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2026.
+
+\bibitem[Liu et~al.(2024)Liu, Yuan, Jin, Zhong, Xu, Braverman, Chen, and
+  Hu]{liu2024kivi}
+Zirui Liu, Jiayi Yuan, Hongye Jin, Shaochen Zhong, Zhaozhuo Xu, Vladimir
+  Braverman, Beidi Chen, and Xia Hu.
+\newblock Kivi: A tuning-free asymmetric 2bit quantization for kv cache.
+\newblock In \emph{ICML}, 2024.
+\newblock arXiv:2402.02750.
+
+\bibitem[Hooper et~al.(2024)Hooper, Kim, Mohammadzadeh, Mahoney, Shao, Keutzer,
+  and Gholami]{hooper2024kvquant}
+Coleman Hooper, Sehoon Kim, Hiva Mohammadzadeh, Michael~W. Mahoney,
+  Yakun~Sophia Shao, Kurt Keutzer, and Amir Gholami.
+\newblock Kvquant: Towards 10 million context length llm inference with kv
+  cache quantization.
+\newblock In \emph{NeurIPS}, 2024.
+\newblock arXiv:2401.18079.
+
+\bibitem[Han et~al.(2025)Han, Zhang, Wang, Zhu, Liang, Liu, Lin, Zhao, Xu, Wan,
+  and Zhao]{han2025calibquant}
+Insu Han, Zeliang Zhang, Zhiyuan Wang, Yifan Zhu, Susan Liang, Jiani Liu,
+  Haiting Lin, Mingjie Zhao, Chenliang Xu, Kun Wan, and Wentian Zhao.
+\newblock {CalibQuant}: 1-bit {KV} cache quantization for multimodal {LLMs}.
+\newblock \emph{arXiv preprint arXiv:2502.14882}, 2025.
+
+\bibitem[Kaduri et~al.(2025)Kaduri, Bagon, and Dekel]{kaduri2025whats}
+Omri Kaduri, Shai Bagon, and Tali Dekel.
+\newblock What's in the image? {A} deep-dive into the vision of vision language
+  models.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2025.
+\newblock arXiv:2411.17491.
+
+\bibitem[Zhang et~al.(2025{\natexlab{b}})Zhang, Yadav, Han, and
+  Shutova]{zhang2025crossmodal}
+Zhi Zhang, Srishti Yadav, Fengze Han, and Ekaterina Shutova.
+\newblock Cross-modal information flow in multimodal large language models.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2025{\natexlab{b}}.
+\newblock arXiv:2411.18620.
+
+\bibitem[Neo et~al.(2025)Neo, Ong, Torr, Geva, Krueger, and
+  Barez]{neo2025interpreting}
+Clement Neo, Luke Ong, Philip Torr, Mor Geva, David Krueger, and Fazl Barez.
+\newblock Towards interpreting visual information processing in vision-language
+  models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025.
+\newblock arXiv:2410.07149.
+
+\bibitem[Salazar et~al.(2026)Salazar, Frank, Oneata, Elliott, and
+  Fierro]{salazar2026pathways}
+Israfel Salazar, Stella Frank, Dan Oneata, Desmond Elliott, and Constanza
+  Fierro.
+\newblock Pathways of visual information flow in vision-language models.
+\newblock \emph{arXiv preprint arXiv:2607.03358}, 2026.
+
+\bibitem[Kwon et~al.(2026)Kwon, Kim, Kim, and Kim]{kwon2026deltas}
+Taeyoun Kwon, Seungjin Kim, Hyeonyu Kim, and Moon~Hwan Kim.
+\newblock {DeltaS}: Reading the gated linear attention state for {KV} cache
+  eviction in streaming video.
+\newblock \emph{arXiv preprint arXiv:2609.27470}, 2026.
+
+\bibitem[Lei et~al.(2026)Lei, Li, Zhang, Zhang, Guo, and
+  Poria]{lei2026justmlps}
+Jingdi Lei, Junxian Li, Di~Zhang, Zhanqiu Zhang, Yiwen Guo, and Soujanya Poria.
+\newblock Just {MLPs}: Efficient visual state reconstruction for multimodal
+  language models.
+\newblock \emph{arXiv preprint arXiv:2609.34972}, 2026.
+
+\bibitem[Zhao et~al.(2025)Zhao, Zhang, Zhao, Ding, Huang, and
+  Wang]{zhao2025cobra}
+Han Zhao, Min Zhang, Wei Zhao, Pengxiang Ding, Siteng Huang, and Donglin Wang.
+\newblock Cobra: Extending {Mamba} to multi-modal large language model for
+  efficient inference.
+\newblock In \emph{AAAI Conference on Artificial Intelligence (AAAI)}, 2025.
+\newblock arXiv:2403.14520.
+
+\bibitem[Qiao et~al.(2024)Qiao, Yu, Guo, Chen, Zhao, Sun, Wu, and
+  Liu]{qiao2024vlmamba}
+Yanyuan Qiao, Zheng Yu, Longteng Guo, Sihan Chen, Zijia Zhao, Mingzhen Sun,
+  Qi~Wu, and Jing Liu.
+\newblock {VL-Mamba}: Exploring state space models for multimodal learning.
+\newblock In \emph{NeurIPS Efficient Natural Language and Speech Processing
+  Workshop (ENLSP-IV), PMLR 262}, pages 102--113, 2024.
+\newblock arXiv:2403.13600.
+
+\bibitem[Tao et~al.(2025)Tao, Liao, Chen, Yin, Zhang, Liu, and
+  Wang]{tao2025infinitevl}
+Hongyuan Tao, Bencheng Liao, Shaoyu Chen, Haoran Yin, Qian Zhang, Wenyu Liu,
+  and Xinggang Wang.
+\newblock {InfiniteVL}: Synergizing linear and sparse attention for
+  highly-efficient, unlimited-input vision-language models.
+\newblock \emph{arXiv preprint arXiv:2512.08829}, 2025.
+
+\bibitem[Zhang et~al.(2026)Zhang, Tan, Sun, Yu, Su, Jiang, Xie, Cai, and
+  Zeng]{zhang2026damp}
+Tao Zhang, Jianchao Tan, Pingwei Sun, Yanqi Yu, Zunhai Su, Zixu Jiang, Yuchen
+  Xie, Xunliang Cai, and Ziqian Zeng.
+\newblock Damp: Decay-aware mixed-precision recurrent-state quantization.
+\newblock \emph{arXiv preprint arXiv:2608.27513}, 2026.
+
+\bibitem[Yao et~al.(2026)Yao, Xu, Lin, Wu, Guo, Zhang, Lu, Sun, and
+  Wei]{yao2026stepquant}
+Bingchen Yao, Haobo Xu, Haokun Lin, Yichen Wu, Ziyu Guo, Renrui Zhang, Zhichao
+  Lu, Zhenan Sun, and Ying Wei.
+\newblock Stepquant: When and where errors matter in delta-rule recurrent state
+  quantization.
+\newblock \emph{arXiv preprint arXiv:2609.38169}, 2026.
+
+\bibitem[Pan et~al.(2026)Pan, Xi, Zhu, Li, Wu, Mishra, Zhang, Zheng, Kasikci,
+  Han, Keutzer, Iyer, and Stoica]{pan2026leapquant}
+Yi~Pan, Haocheng Xi, Kan Zhu, Xingyang Li, Yibo Wu, Mayank Mishra, Hongtao
+  Zhang, William~X. Zheng, Baris Kasikci, Song Han, Kurt Keutzer, Rishabh Iyer,
+  and Ion Stoica.
+\newblock Leapquant: Efficient linear attention with accurate recurrent state
+  quantization.
+\newblock \emph{arXiv preprint arXiv:2609.38166}, 2026.
+
+\bibitem[Wang et~al.(2024)Wang, Bai, Tan, Wang, Fan, Bai, Chen, Liu, Wang, Ge,
+  Fan, Dang, Du, Ren, Men, Liu, Zhou, Zhou, and Lin]{wang2024qwen2vl}
+Peng Wang, Shuai Bai, Sinan Tan, Shijie Wang, Zhihao Fan, Jinze Bai, Keqin
+  Chen, Xuejing Liu, Jialin Wang, Wenbin Ge, Yang Fan, Kai Dang, Mengfei Du,
+  Xuancheng Ren, Rui Men, Dayiheng Liu, Chang Zhou, Jingren Zhou, and Junyang
+  Lin.
+\newblock {Qwen2-VL}: Enhancing vision-language model's perception of the world
+  at any resolution.
+\newblock \emph{arXiv preprint arXiv:2409.12191}, 2024.
+
+\bibitem[Efron and Tibshirani(1993)]{efron1993bootstrap}
+Bradley Efron and Robert~J. Tibshirani.
+\newblock \emph{An Introduction to the Bootstrap}, volume~57 of
+  \emph{Monographs on Statistics and Applied Probability}.
+\newblock Chapman \& Hall/CRC, 1993.
+
+\bibitem[Biten et~al.(2019)Biten, Tito, Mafla, Gomez, Rusi{\~n}ol, Valveny,
+  Jawahar, and Karatzas]{biten2019stvqa}
+Ali~Furkan Biten, Ruben Tito, Andres Mafla, Lluis Gomez, Mar{\c{c}}al
+  Rusi{\~n}ol, Ernest Valveny, C.~V. Jawahar, and Dimosthenis Karatzas.
+\newblock Scene text visual question answering.
+\newblock In \emph{IEEE/CVF International Conference on Computer Vision
+  (ICCV)}, 2019.
+\newblock arXiv:1905.13648.
+
+\bibitem[Methani et~al.(2020)Methani, Ganguly, Khapra, and
+  Kumar]{methani2020plotqa}
+Nitesh Methani, Pritha Ganguly, Mitesh~M. Khapra, and Pratyush Kumar.
+\newblock {PlotQA}: Reasoning over scientific plots.
+\newblock In \emph{IEEE/CVF Winter Conference on Applications of Computer
+  Vision (WACV)}, 2020.
+\newblock arXiv:1909.00997.
+
+\bibitem[Masry et~al.(2022)Masry, Long, Tan, Joty, and Hoque]{masry2022chartqa}
+Ahmed Masry, Do~Xuan Long, Jia~Qing Tan, Shafiq Joty, and Enamul Hoque.
+\newblock {ChartQA}: A benchmark for question answering about charts with
+  visual and logical reasoning.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2022}, 2022.
+\newblock arXiv:2203.10244.
+
+\bibitem[Antol et~al.(2015)Antol, Agrawal, Lu, Mitchell, Batra, Zitnick, and
+  Parikh]{antol2015vqa}
+Stanislaw Antol, Aishwarya Agrawal, Jiasen Lu, Margaret Mitchell, Dhruv Batra,
+  C.~Lawrence Zitnick, and Devi Parikh.
+\newblock {VQA}: Visual question answering.
+\newblock In \emph{IEEE International Conference on Computer Vision (ICCV)},
+  pages 2425--2433, 2015.
+\newblock arXiv:1505.00468.
+
+\bibitem[Mathew et~al.(2021)Mathew, Karatzas, and Jawahar]{mathew2021docvqa}
+Minesh Mathew, Dimosthenis Karatzas, and C.~V. Jawahar.
+\newblock {DocVQA}: A dataset for {VQA} on document images.
+\newblock In \emph{IEEE/CVF Winter Conference on Applications of Computer
+  Vision (WACV)}, 2021.
+\newblock arXiv:2007.00398.
+
+\bibitem[Singh et~al.(2019)Singh, Natarajan, Shah, Jiang, Chen, Batra, Parikh,
+  and Rohrbach]{singh2019textvqa}
+Amanpreet Singh, Vivek Natarajan, Meet Shah, Yu~Jiang, Xinlei Chen, Dhruv
+  Batra, Devi Parikh, and Marcus Rohrbach.
+\newblock Towards {VQA} models that can read.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern
+  Recognition (CVPR)}, 2019.
+\newblock arXiv:1904.08920.
+
+\bibitem[Li et~al.(2023)Li, Du, Zhou, Wang, Zhao, and Wen]{li2023pope}
+Yifan Li, Yifan Du, Kun Zhou, Jinpeng Wang, Wayne~Xin Zhao, and Ji-Rong Wen.
+\newblock Evaluating object hallucination in large vision-language models.
+\newblock In \emph{Conference on Empirical Methods in Natural Language
+  Processing (EMNLP)}, 2023.
+\newblock arXiv:2305.10355.
+
+\bibitem[Zhang et~al.(2025{\natexlab{c}})Zhang, Li, Zhang, Pu, Cahyono, Hu,
+  Liu, Zhang, Yang, Li, and Liu]{zhang2025lmmseval}
+Kaichen Zhang, Bo~Li, Peiyuan Zhang, Fanyi Pu, Joshua~Adrian Cahyono, Kairui
+  Hu, Shuai Liu, Yuanhan Zhang, Jingkang Yang, Chunyuan Li, and Ziwei Liu.
+\newblock {LMMs-Eval}: Reality check on the evaluation of large multimodal
+  models.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  NAACL 2025}, pages 881--916, 2025{\natexlab{c}}.
+\newblock arXiv:2407.12772.
+
+\end{thebibliography}

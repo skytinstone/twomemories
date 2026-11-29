@@ -57,25 +57,24 @@ Horcrux Technologies, Seoul, Republic of Korea\\
 \begin{center}{\large\bfseries Abstract}\end{center}
 \vspace{-0.5ex}
 \begin{list}{}{\leftmargin=0.5in\rightmargin=0.5in}\item[]
+% arxiv-v1: abstract shortened to fit the arXiv metadata limit (1,920 characters); plain copy in arxiv/abstract.txt
 Hybrid vision-language models that interleave linear-attention layers with softmax attention read an image into
-two memories at once: the key-value (KV) rows of the visual tokens in the attention layers, and a fixed-size
-recurrent state in the linear-attention layers that has absorbed every visual token. Visual-token pruning and
-multimodal KV-cache compression assume that the image lives in the first of these. We ask where it actually lives.
-On Qwen3.5-0.8B (a Gated DeltaNet hybrid with early fusion) we alter one memory exactly once, right after the last
-image token, and let the question and the answer read the altered memory. A dataset-level ratio of task accuracy,
-anchored at a no-image run and an unaltered run, measures how much of the image's contribution each memory
-retains, with paired bootstrap intervals, on DocVQA, ChartQA, TextVQA and POPE; the same ratio of teacher-forced
-answer losses is reported alongside.
+two memories: the key-value (KV) rows of the visual tokens in the attention layers, and a fixed-size recurrent state
+in the linear-attention layers. Visual-token pruning and multimodal KV-cache compression assume the image lives in
+the first. We ask where it actually lives. On Qwen3.5-0.8B (a Gated DeltaNet hybrid with early fusion) we alter one
+memory once, right after the last image token, and let the question and answer read the altered memory. A
+dataset-level ratio of task accuracy, anchored at a no-image run and an unaltered run, measures how much of the
+image's contribution each memory retains, with paired bootstrap intervals, on DocVQA, ChartQA, TextVQA and POPE.
 Removing the visual KV rows leaves at most 7\% of the image's gain on the three reading tasks and 53\% on POPE;
 removing the recurrent state leaves 66--97\% while the convolution cache still passes on the last visual tokens,
-and 33--69\% once it is cleared too, so the state matters for reading but cannot replace the KV rows. Both
-memories are robust to precision after reading: 4-bit KV with a 6-bit state keeps 96--101\% of the gain while
-cutting the stored cache by 4.6--5.0$\times$, and error feedback adds nothing measurable. At equal cost per visual
-token, 4-bit KV for every token keeps 98--100\%, while keeping a quarter of the tokens at 16 bits keeps 31--48\% on
-reading tasks. Clearing all three carriers returns the model to its no-image accuracy. Finally, the state shapes the
-form of the answer: zeroing it moves POPE answers from lower to upper case, which flips the sign of a loss-based
-retained ratio while accuracy barely changes. A check on Qwen3.5-4B (100 samples per task) agrees: without the
-visual KV rows at most 6\% of the gain is left on reading tasks, and without the state none of it is lost.
+and 33--69\% once it is cleared too. Both memories are robust to precision after reading: 4-bit KV with a 6-bit
+state keeps 96--101\% of the gain at a 4.6--5.0$\times$ smaller simulated cache, and error feedback adds nothing
+measurable. At equal cost per visual token, 4-bit KV for every token keeps 98--100\%, while keeping a quarter of the
+tokens at 16 bits keeps 31--48\% on reading tasks. Clearing all three carriers returns the model to its no-image
+accuracy. The state also shapes the form of the answer: zeroing it changes the letter case of POPE answers, which
+flips the sign of a loss-based ratio while accuracy barely changes. A 100-sample check on Qwen3.5-4B agrees: without
+the visual KV rows at most 6\% of the gain is left on reading tasks, and zeroing the state (convolution cache kept)
+loses none of it.
 \end{list}
 \vspace{0.25in}
 }]
@@ -194,9 +193,21 @@ Afendulev et al.\ separate the KV cache and the recurrent state of text contexts
 other (the convolution cache is dropped with the state) and by swapping states between contexts
 \citep{afendulev2026recalls}. We differ in the input (an image span inside the prompt, followed by the question),
 in the interventions (graded: quantization, error feedback, matched noise and token deletion besides removal) and
-in the measure (a loss ratio anchored at no-image and full runs). Hybrid video models have used the state as
+% arxiv-v1: the measure now names both ratios (accuracy is primary since D-31)
+in the measure (accuracy and loss ratios anchored at no-image and full runs). Hybrid video models have used the state as
 evidence for which visual tokens to keep: as a carrier of discarded tokens \citep{jiang2026stateful} and, through
 its change over a chunk, as a query-free eviction signal for the KV cache \citep{kwon2026deltas}.
+% arxiv-v1: added missing closest prior work (Lei et al., arXiv:2609.34972)
+Closest to our removal experiments, an appendix of Lei et al.\ \citep{lei2026justmlps} applies two
+interventions to Qwen3.5-4B: the recurrent state of every Gated DeltaNet layer is reset to its
+value before the image, and question tokens are blocked from attending to the visual keys and
+values in selected attention layers. They report a limited effect of the first, and a large
+drop when only two of the eight attention layers (indices 11 and 15) are blocked, against a
+much smaller one for the other six. Our removal results agree in
+direction. We add the convolution cache as a third carrier, a retained ratio with bootstrap
+intervals, graded interventions (quantization, matched noise and token deletion at equal
+cost), and reading tasks; our state removal zeroes the state and so also forgets the prefix
+(Section~\ref{sec:caveats}), whereas theirs restores the pre-image state.
 
 \paragraph{Linear and hybrid VLMs; recurrent-state compression.}
 Mamba-based VLMs replace the language backbone by a state-space model \citep{zhao2025cobra,qiao2024vlmamba};
@@ -279,7 +290,9 @@ Qwen3.5-9B & 32 & 8 & 24 & 4 & 256 & 32 & 128 & 50.3 \\
 \end{tabular}
 \end{adjustbox}\\[2pt]
 \footnotesize GDN key heads: 16 in all three; the state is per value head. Query heads: 8 (0.8B), 16 (4B, 9B).
-Vision encoder: patch 16, merge 2; depth 12 (0.8B), 24 (4B), 27 (9B). Only 0.8B is run in this version.
+% arxiv-v1: footnote updated, the 4B check is reported in Section 6.4
+Vision encoder: patch 16, merge 2; depth 12 (0.8B), 24 (4B), 27 (9B). 0.8B is run in full and 4B as a check
+(Section~\ref{sec:res-scale}); 9B is not run in this version.
 \end{table}
 
 \section{Method}
@@ -653,9 +666,10 @@ on the full subsets in parentheses. ``State zero'' leaves the convolution cache.
 \end{table*}
 
 \subsection{Task scores and the loss ratio}\label{sec:res-scores}
+% arxiv-v1: "lower when the state is" restricted to DocVQA and TextVQA (ChartQA lies on the diagonal, App. D)
 On the three reading tasks accuracy and the loss of the reference order the conditions alike, but not on one
 scale: $\ret_{\NLL}$ is higher than $\ret$ when the visual KV rows are removed (0.21--0.32 against 0.02--0.07) and
-lower when the state is (Figure~\ref{fig:case}, Appendix~\ref{app:pope-case}). On POPE they disagree in sign:
+lower when the state is on DocVQA and TextVQA (Figure~\ref{fig:case}, Appendix~\ref{app:pope-case}). On POPE they disagree in sign:
 state zero keeps $\ret=0.91$ but has $\ret_{\NLL}=-0.65$, and the 6-bit state has $\ret_{\NLL}=1.14$ at
 $\ret=0.99$. The greedy answers explain it. The reference is the lower-case word \emph{yes} or \emph{no}; the
 unaltered model writes it capitalised in 40\% of samples, the blind model in 100\%, and after state zero in 91\%,
@@ -693,11 +707,13 @@ reference that the model would phrase or case differently inflates both anchors 
 avoids this but is coarser, since each sample's score is close to binary.
 (iv) Removing a pathway can show what the model is able to fall back on rather than what it normally uses
 \citep{salazar2026pathways}: $\ret$ under KV zero or state zero measures the information the other memory can supply
-on its own, not how much of it the intact model draws from each. (v) Subsets of 200--300 samples per task, one model for the full study (0.8B) and a 100-sample check of six
-conditions at 4B (Section~\ref{sec:res-scale}), one image resolution cap. (viii) The removal experiments do not
+on its own, not how much of it the intact model draws from each.
+% arxiv-v1: (v) five conditions at 4B (matches Section 6.4); items renumbered (vi)-(viii) in order; "0.8B" added to (viii)
+(v) Subsets of 200--300 samples per task, one model for the full study (0.8B) and a 100-sample check of five
+conditions at 4B (Section~\ref{sec:res-scale}), one image resolution cap. (vi) The removal experiments do not
 separate image content in the convolution cache from the disturbance of clearing it
 (Section~\ref{sec:res-probe}).
-(vi) Quantization is simulated; no memory or speed is saved in these runs. (vii) All runs use the PyTorch reference
+(vii) Quantization is simulated; no memory or speed is saved in these runs. (viii) All 0.8B runs use the PyTorch reference
 kernels on MPS; bf16 numerics may differ slightly from the fused CUDA kernels used in deployment. The full set of
 conditions on 4B and 9B, whose memories are $8/3$ times larger with the same crossover, is left to future work.
 
@@ -708,7 +724,9 @@ without the state most of the image's contribution survives, more so when the co
 visual tokens. Object presence is shared more evenly. After reading, both memories tolerate low precision, and
 quantizing every visual token is far better than keeping fewer of them at the same cost. Interventions on the state
 change the form of answers as well as their content, which a loss-based measure confuses with information loss.
-At 4B the visual KV rows remain necessary for reading and the state becomes dispensable, so the picture sharpens
+% arxiv-v1: qualified, the 4B state-zero cell keeps the convolution cache
+At 4B the visual KV rows remain necessary for reading and the state becomes dispensable when the convolution cache
+is kept, so the picture sharpens
 rather than changes with scale.
 
 \section*{Acknowledgments}
@@ -719,7 +737,8 @@ experiments, analyses and claims were designed, run and verified by the author.
 \section*{Reproducibility and Data Availability}
 Code, configurations, subset ids, raw per-sample results and the scripts that regenerate every table and figure
 are at \url{https://github.com/skytinstone/twomemories}. Each phase is run by
-\texttt{python scripts/run\_phase.py --phase <name>}, the tables by \texttt{python analysis/make\_tables.py} and the
+% arxiv-v1: -{}- so the option prints as two hyphens
+\texttt{python scripts/run\_phase.py -{}-phase <name>}, the tables by \texttt{python analysis/make\_tables.py} and the
 figures by \texttt{python analysis/figures.py}. Quantization uses the released \texttt{hybridquant} package
 \citep{shin2026hybridquant} unchanged. All datasets are public.
 
@@ -814,7 +833,8 @@ check (4B, A100) & 4B & 2,800 & 0.58 & 0.45 \\
 \end{adjustbox}
 \end{center}
 
-\section{Loss and accuracy on POPE}\label{app:pope-case}
+% arxiv-v1: title generalised, the appendix covers all four tasks
+\section{Loss and accuracy}\label{app:pope-case}
 Figure~\ref{fig:case} plots $\ret_{\NLL}$ against $\ret$ for every condition and task. Points on the diagonal agree.
 ChartQA lies on it; DocVQA and TextVQA leave it under state zero, where the loss ratio is lower (0.74 and 0.46 at
 $\ret=0.97$ and $0.93$); POPE leaves it in both directions. On POPE the share of greedy answers that start with a
@@ -828,16 +848,17 @@ and 0.26 after $Q_6$, while the reference is always lower case.
 \label{fig:case}
 \end{figure}
 
-\section{Full results}\label{app:results}
-Generated by \texttt{analysis/make\_tables.py} from \texttt{results/mac}. $^\dagger$: the loss ratio mixes in the letter
-case of the reference (Section~\ref{sec:metric}).
-
+% arxiv-v1: Table 5 block moved before Section E (content unchanged) so it can float onto page 15; 16 pages instead of 17
 \begin{table*}[h]
 \centering\small
 \caption{Loss retained $\ret_{\NLL}$ [95\% CI], Qwen3.5-0.8B.}
 \label{tab:nll}
 \begin{adjustbox}{max width=\textwidth}\input{tables/Qwen3.5-0.8B/table2nll.tex}\end{adjustbox}
 \end{table*}
+
+\section{Full results}\label{app:results}
+Generated by \texttt{analysis/make\_tables.py} from \texttt{results/mac}. $^\dagger$: the loss ratio mixes in the letter
+case of the reference (Section~\ref{sec:metric}).
 
 \begin{table*}[h]
 \centering\small

@@ -39,6 +39,15 @@ image is read into **two memories: the key-value rows of the visual tokens in th
 recurrent state in the GDN layers.** Visual-token pruning and multimodal cache compression assume that the image lives
 in the first. We test where it actually lives.
 
+![Figure 1: Qwen3.5 as a hybrid VLM and the two memories it keeps](docs/figures/architecture.png)
+
+*Figure 1 of the paper. Left: the decoder stack (six groups of three Gated DeltaNet layers and one gated attention
+layer for 0.8B; eight for 4B and 9B), with visual tokens replacing placeholder tokens at the input embedding (early
+fusion). Right: the recurrent state of each GDN layer (fixed size, updated by every token) and the KV cache of each
+attention layer (one row per token, visual rows in orange). Right after the last image token, one memory is altered
+once, by f on the visual KV rows or by g on the state (red), and the question and the answer then read the altered
+memory.*
+
 - **Protocol (two-stage prefill).** The prompt is read in two stages: the prefix and the image, then the question.
   Right after the last image token we alter **exactly one memory, once**: zero it, quantize it, replace it by matched
   noise, or remove visual tokens. The question and the answer then read the altered memory.
@@ -89,6 +98,9 @@ in [`paper/tables/`](paper/tables).
 - Qwen3.5-4B check (100 samples per task): `paper/tables/table_4b_vs_08b.tex`
 
 ### Figures
+
+All figures are the ones in the paper (`paper/figures/`, PNG next to each PDF; Figure 1 is cropped from
+`paper/main.pdf`).
 
 **Accuracy and loss retained per condition.** Filled: accuracy retained; open: loss retained, with 95% paired
 bootstrap intervals. 1: the altered cache supplies the image's full gain; 0 (dashed): none of it.

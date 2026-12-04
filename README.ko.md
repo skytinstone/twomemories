@@ -37,6 +37,14 @@ Qwen3.5 같은 하이브리드 VLM은 Gated DeltaNet(GDN) 층과 softmax attenti
 **두 메모리, 곧 attention 층의 시각 토큰 KV 행과 GDN 층의 고정 크기 recurrent state에 기록됩니다.** 시각 토큰
 pruning과 멀티모달 캐시 압축은 이미지가 앞쪽(KV)에 있다고 가정합니다. 우리는 실제로 어디에 있는지 잽니다.
 
+![그림 1: 하이브리드 VLM인 Qwen3.5와 두 메모리](docs/figures/architecture.png)
+
+*논문 그림 1. 왼쪽은 디코더 구조입니다. 0.8B는 Gated DeltaNet 층 셋과 gated attention 층 하나를 한 묶음으로 여섯 번
+쌓고, 4B와 9B는 여덟 번 쌓습니다. 시각 토큰은 입력 임베딩에서 자리표시 토큰을 대신합니다(early fusion). 오른쪽은 GDN
+층마다 있는 recurrent state(고정 크기, 토큰마다 갱신)와 attention 층마다 있는 KV 캐시(토큰당 한 행, 시각 행은
+주황색)입니다. 마지막 이미지 토큰 직후 한 메모리를 한 번만 바꿉니다. 시각 KV 행에는 f, 상태에는 g(빨간색)를 쓰고,
+이후 질문과 답변은 바뀐 메모리를 읽습니다.*
+
 - **프로토콜 (2단 prefill).** 프롬프트를 두 단계로 읽습니다. 먼저 prefix와 이미지, 다음에 질문입니다. 마지막 이미지
   토큰 직후 **한 메모리만 한 번** 바꿉니다. 0으로 만들거나, 양자화하거나, 같은 크기의 노이즈로 바꾸거나, 시각 토큰을
   지웁니다. 그 뒤 질문과 답 생성이 바뀐 메모리를 읽습니다.
@@ -86,6 +94,8 @@ pruning과 멀티모달 캐시 압축은 이미지가 앞쪽(KV)에 있다고 �
 - Qwen3.5-4B 확인(태스크당 100샘플): `paper/tables/table_4b_vs_08b.tex`
 
 ### 그림
+
+모두 논문에 실린 그림입니다(`paper/figures/`, PDF 옆에 같은 PNG가 있고, 그림 1은 `paper/main.pdf`에서 잘라냈습니다).
 
 **조건별 accuracy·loss retained.** 채운 점은 accuracy retained, 빈 점은 loss retained이며 95% 대응 부트스트랩
 구간을 함께 그렸습니다. 1은 바뀐 캐시가 이미지 이득을 모두 전달, 0(점선)은 전혀 전달하지 못함입니다.

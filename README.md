@@ -9,9 +9,36 @@ Minseok Shin (Horcrux Technologies)
 <details open>
 <summary><b>English</b></summary>
 
-Code, configurations, subset ids and raw per-sample results for the manuscript (under review at IEEE Transactions on
-Circuits and Systems for Video Technology). Every table and figure in the paper can be regenerated from the
-`results/` files in this repository without a GPU.
+## Key claims
+
+| # | Claim | Evidence (Qwen3.5-0.8B, accuracy retained) |
+|---|---|---|
+| 1 | Reading tasks get the image from the **visual KV rows**, not the recurrent state | Without the visual KV rows, at most **7%** of the image's gain remains on DocVQA, ChartQA and TextVQA (53% on POPE) |
+| 2 | There are **three carriers**, not two: the GDN **convolution cache** also passes on the image | Zeroing the state alone leaves **66–97%**; zeroing state and conv cache leaves **33–69%**; removing all three leaves **~0%** |
+| 3 | Both memories tolerate **low precision** after the image is read | 4-bit KV + 6-bit state keeps **96–101%** of the gain at a ~5× smaller simulated cache |
+| 4 | At equal KV cost, **quantize every visual token** rather than keep fewer tokens | Quantization beats token deletion by **50–70 points** of retained gain on reading tasks (25% of tokens kept: ≤48%) |
+| 5 | A loss-based retention ratio can **invert** when the answer's form (letter case) changes | Shown on POPE; accuracy is therefore the primary measure |
+| 6 | The split holds at **4B** and is sharper there | Without visual KV rows 5–6% remains on reading tasks; zeroing the state keeps the full gain |
+
+## Advantages of the method
+
+| Advantage | What it means |
+|---|---|
+| Training-free | No fine-tuning or probes; the released model is used as is |
+| One-shot, memory-specific | Exactly one memory is altered once, right after the last image token, so each memory's role is isolated |
+| Statistically grounded | Dataset-level retained ratio with paired bootstrap 95% CIs (2,000 resamples) |
+| Practical for serving | Tells token pruning and cache compression which cache can be compressed in hybrid VLMs, and how |
+| Fully reproducible | Every per-sample result is released; all tables and figures are regenerated without a GPU, and the 0.8B study runs on a laptop |
+
+## Submission status
+
+| Venue | Type | Manuscript ID | Submitted | Status (as of 2026-12-04) |
+|---|---|---|---|---|
+| **IEEE Transactions on Circuits and Systems for Video Technology (TCSVT)** | Journal, Regular Paper | TCSVT-33468-2026 | 2026-11-30 | Under review |
+| arXiv | Preprint | to be announced | 2026-11 | Submitted, not yet listed |
+| GitHub | Code and results | [`tcsvt-submission`](https://github.com/skytinstone/twomemories/releases/tag/tcsvt-submission) | 2026-12-04 | Released (MIT) |
+
+Every table and figure in the paper can be regenerated from the `results/` files in this repository without a GPU.
 
 ## Summary
 
@@ -109,9 +136,36 @@ greedy answer, its task score and the teacher-forced loss of the reference answe
 <details>
 <summary><b>한국어</b></summary>
 
-논문의 코드, 설정, 평가 subset id, 샘플별 원시 결과를 담은 저장소입니다(IEEE Transactions on Circuits and Systems
-for Video Technology 심사 중). 논문의 모든 표와 그림은 이 저장소의 `results/` 파일만으로 GPU 없이 다시 만들 수
-있습니다.
+## 핵심 주장
+
+| # | 주장 | 근거 (Qwen3.5-0.8B, 정확도 retained) |
+|---|---|---|
+| 1 | 읽기 태스크는 이미지 정보를 recurrent state가 아니라 **시각 KV 행**에서 가져온다 | 시각 KV 행을 빼면 DocVQA·ChartQA·TextVQA에서 이미지 이득이 **최대 7%**만 남는다(POPE는 53%) |
+| 2 | 통로는 둘이 아니라 **셋**이다: GDN의 **convolution cache**도 이미지를 전달한다 | state만 0이면 **66–97%**, state와 conv cache를 함께 0이면 **33–69%**, 셋 다 제거하면 **약 0%** |
+| 3 | 이미지를 읽은 뒤 두 메모리 모두 **저정밀도**에 강하다 | KV 4bit + state 6bit로 이득의 **96–101%** 유지, 시뮬레이션 캐시는 약 5배 작음 |
+| 4 | 같은 KV 비용이면 토큰을 줄이기보다 **모든 시각 토큰을 양자화**하는 편이 낫다 | 읽기 태스크에서 retained가 **50–70%p** 더 높다(토큰 25%만 남기면 최대 48%) |
+| 5 | loss 기반 retained는 답의 형태(대소문자)가 바뀔 때 **뒤집힐** 수 있다 | POPE에서 확인, 그래서 정확도를 주 지표로 쓴다 |
+| 6 | **4B**에서도 같은 분할이 성립하고 더 뚜렷하다 | 시각 KV 행 없이 읽기 태스크 5–6%만 남고, state를 0으로 해도 이득이 전부 남는다 |
+
+## 방법의 장점
+
+| 장점 | 의미 |
+|---|---|
+| Training-free | 파인튜닝이나 probe 학습 없이 공개 모델을 그대로 쓴다 |
+| 1회·메모리별 개입 | 마지막 이미지 토큰 직후 한 메모리만 한 번 바꿔, 각 메모리의 역할을 분리해 잰다 |
+| 통계적 근거 | 데이터셋 수준 retained 비율과 대응 부트스트랩 95% CI(2,000회) |
+| 서빙에 바로 쓰임 | 하이브리드 VLM에서 토큰 pruning·캐시 압축이 어느 캐시를 어떻게 줄여도 되는지 알려준다 |
+| 완전 재현 가능 | 샘플별 결과를 모두 공개, 모든 표·그림을 GPU 없이 재생성, 0.8B 실험은 노트북에서 돈다 |
+
+## 제출 현황
+
+| 게재처 | 구분 | 원고 번호 | 제출일 | 상태 (2026-12-04 기준) |
+|---|---|---|---|---|
+| **IEEE Transactions on Circuits and Systems for Video Technology (TCSVT)** | 저널, Regular Paper | TCSVT-33468-2026 | 2026-11-30 | 심사 중 (Under review) |
+| arXiv | 프리프린트 | 발급 예정 | 2026-11 | 제출, 아직 게시 전 |
+| GitHub | 코드·결과 | [`tcsvt-submission`](https://github.com/skytinstone/twomemories/releases/tag/tcsvt-submission) | 2026-12-04 | 공개 (MIT) |
+
+논문의 모든 표와 그림은 이 저장소의 `results/` 파일만으로 GPU 없이 다시 만들 수 있습니다.
 
 ## 요약
 

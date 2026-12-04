@@ -1,0 +1,13 @@
+% Standalone build of paper Figure 1 for the README (same TikZ source as the manuscript).
+%   cd docs/figures && pdflatex overview.tex && pdftoppm -png -r 300 -singlefile overview.pdf overview
+\documentclass[border=6pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,fit,backgrounds,arrows.meta,calc,decorations.pathreplacing}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\vis}{\mathcal{V}}
+\begin{document}
+\input{../../paper/figures/architecture.tex}
+\end{document}

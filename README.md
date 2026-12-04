@@ -39,6 +39,15 @@ image is read into **two memories: the key-value rows of the visual tokens in th
 recurrent state in the GDN layers.** Visual-token pruning and multimodal cache compression assume that the image lives
 in the first. We test where it actually lives.
 
+<p align="center"><img src="docs/figures/overview.png" width="620" alt="Qwen3.5 as a hybrid VLM, its KV cache and recurrent state, and the two-stage prefill with one intervention after the image"></p>
+
+**Figure 1 of the paper.** Left: the decoder stack (pre-norm layers; six groups of three Gated DeltaNet layers and one
+gated attention layer for 0.8B, eight for 4B); visual tokens from the vision encoder replace placeholder tokens at the
+input embedding (early fusion). Right: the recurrent state of each GDN layer (fixed size, updated by every token) and the
+KV cache of each attention layer (one row per token, visual rows in orange). Right after the last image token (*e*) one
+memory is altered once, by *f* on the visual KV rows or by *g* on the state (red), and the question and the answer then
+read the altered memory.
+
 - **Protocol (two-stage prefill).** The prompt is read in two stages: the prefix and the image, then the question.
   Right after the last image token we alter **exactly one memory, once**: zero it, quantize it, replace it by matched
   noise, or remove visual tokens. The question and the answer then read the altered memory.

@@ -37,6 +37,14 @@ Qwen3.5 같은 하이브리드 VLM은 Gated DeltaNet(GDN) 층과 softmax attenti
 **두 메모리, 곧 attention 층의 시각 토큰 KV 행과 GDN 층의 고정 크기 recurrent state에 기록됩니다.** 시각 토큰
 pruning과 멀티모달 캐시 압축은 이미지가 앞쪽(KV)에 있다고 가정합니다. 우리는 실제로 어디에 있는지 잽니다.
 
+<p align="center"><img src="docs/figures/overview.png" width="620" alt="하이브리드 VLM인 Qwen3.5의 구조, KV cache와 recurrent state, 이미지 직후 한 번 개입하는 2단 prefill"></p>
+
+**논문 Figure 1.** 왼쪽: 디코더 층 구조(pre-norm 층, 0.8B는 Gated DeltaNet 3층 + gated attention 1층 묶음이 6개,
+4B는 8개). 비전 인코더의 시각 토큰은 입력 임베딩에서 placeholder 토큰 자리에 들어갑니다(early fusion). 오른쪽: GDN
+층마다 있는 recurrent state(고정 크기, 매 토큰 갱신)와 attention 층마다 있는 KV cache(토큰당 한 행, 시각 행은
+주황색). 마지막 이미지 토큰 직후(*e*) 시각 KV 행에 *f*를, 또는 state에 *g*를 한 번 적용하고(빨간색), 그 뒤 질문과
+답 생성이 바뀐 메모리를 읽습니다.
+
 - **프로토콜 (2단 prefill).** 프롬프트를 두 단계로 읽습니다. 먼저 prefix와 이미지, 다음에 질문입니다. 마지막 이미지
   토큰 직후 **한 메모리만 한 번** 바꿉니다. 0으로 만들거나, 양자화하거나, 같은 크기의 노이즈로 바꾸거나, 시각 토큰을
   지웁니다. 그 뒤 질문과 답 생성이 바뀐 메모리를 읽습니다.

@@ -219,8 +219,8 @@ def main(argv=None):
     for name, fn in tables:
         md, tex = fn(idx, args.model)
         foot = f"\n\n{NLL_NOTE}" if name in ("table2nll", "table5") else ""
-        (out / f"{name}.md").write_text(f"{note}**{name}** model={args.model}\n\n{md}{foot}\n")
-        (out / f"{name}.tex").write_text((f"% mps/cpu rows included (results={args.results}); paper numbers only from results/mac (D-30)\n" if args.allow_local else "") + tex + "\n")
+        (out / f"{name}.md").write_text(f"{note}**{name}** model={args.model}\n\n{md}{foot}\n", encoding="utf-8")
+        (out / f"{name}.tex").write_text((f"% mps/cpu rows included (results={args.results}); paper numbers only from results/mac (D-30)\n" if args.allow_local else "") + tex + "\n", encoding="utf-8")
         print(f"== {name} ({args.model})\n{md}\n")
     return 0
 

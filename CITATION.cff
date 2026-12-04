@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "twomemories: locating visual information in hybrid linear-attention vision-language models"
+authors:
+  - family-names: "Shin"
+    given-names: "Minseok"
+    orcid: "https://orcid.org/0009-0002-8691-2758"
+year: 2026
+license: MIT
+repository-code: "https://github.com/skytinstone/twomemories"
+keywords:
+  - vision-language models
+  - linear attention
+  - KV cache
+  - recurrent state
+  - quantization
+  - Qwen3.5
+preferred-citation:
+  type: misc
+  title: "Locating Visual Information in Hybrid Linear-Attention Vision-Language Models: Training-Free Interventions on the KV Cache, Recurrent State and Convolution Cache"
+  authors:
+    - family-names: "Shin"
+      given-names: "Minseok"
+  year: 2026
+  url: "https://github.com/skytinstone/twomemories"

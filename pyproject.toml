@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "twomem"
 version = "0.1.0"
-description = "The Image Lives in Two Memories: visual information in hybrid linear-attention VLMs (experiment code)"
+description = "Locating visual information in hybrid linear-attention VLMs: training-free interventions on the KV cache, recurrent state and convolution cache"
 requires-python = ">=3.10"
 license = {text = "MIT"}
 dependencies = ["hybridquant", "torch>=2.6", "transformers>=5.0", "accelerate", "datasets", "huggingface_hub",
-                "pyarrow", "pillow", "numpy", "pyyaml", "tqdm"]
+                "pyarrow", "pillow", "torchvision", "numpy", "pyyaml", "tqdm"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

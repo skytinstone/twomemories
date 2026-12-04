@@ -1,74 +1,226 @@
-# twomemories
+# Locating Visual Information in Hybrid Linear-Attention Vision-Language Models
 
-하이브리드 linear-attention VLM(Qwen3.5)에서 이미지 정보가 KV cache와 recurrent state 중 어디에 저장되는지 training-free 개입으로 재는 실험 코드. 논문: *Locating Visual Information in Hybrid Linear-Attention Vision-Language Models: Training-Free Interventions on the KV Cache, Recurrent State and Convolution Cache* (`paper/main.pdf`).
+**Training-Free Interventions on the KV Cache, Recurrent State and Convolution Cache**
 
-양자화·노이즈 구현은 [hybridquant](https://github.com/skytinstone/hybridquant)를 패키지로 import한다(복사하지 않음).
+Minseok Shin (Horcrux Technologies)
 
-> **논문 수치의 출처.** Qwen3.5-0.8B 본 실험은 맥(MPS)에서 전체 subset으로 돌린 `results/mac/`(D-30), 4B 확인은 Colab A100의 `results/colab/`(D-33)이다. `results/local/`과 `docs/assumptions.md`의 L1 결과는 경로 검증용이며 논문에 쓰지 않는다. 원격 브랜치 `results/v0.2-main`은 thinking 템플릿 문제로 무효가 된 실행이다(D-29, `docs/experiment_log.md`).
+**Language:** English (below) · 한국어는 아래 "한국어" 항목을 펼치세요.
 
-## 무엇을 재는가
+<details open>
+<summary><b>English</b></summary>
 
-이미지를 읽은 직후(이미지 span 마지막 토큰 다음) 두 메모리 중 하나를 바꾸고, 질문과 답 생성이 그 메모리를 읽게 한다.
+Code, configurations, subset ids and raw per-sample results for the manuscript (under review at IEEE Transactions on
+Circuits and Systems for Video Technology). Every table and figure in the paper can be regenerated from the
+`results/` files in this repository without a GPU.
 
-- KV: 시각 토큰 행만 {full, 4bit, noise, zero, drop(캐시에서 제거)}
-- State: 모든 GDN 층 recurrent state {full, 8, 8+EF, 6, 6+EF, noise, zero, zeroconv(conv cache까지 0)}
-- 시각 토큰 {100, 50, 25}% (uniform / random 삭제)
-- 태스크: DocVQA, ChartQA, TextVQA, POPE
+## Summary
 
-주 지표는 greedy 답의 태스크 점수로 만든 데이터셋 수준 비율
-retained = (acc_cond − acc_blind) / (acc_full − acc_blind)와 대응 부트스트랩 95% CI다(D-31). 정답 teacher-forced NLL로 만든 같은 비율을 함께 보고하며, POPE·DocVQA는 정답 대소문자가 섞여 있다고 표시한다.
+Hybrid VLMs such as Qwen3.5 interleave Gated DeltaNet (GDN) layers with softmax attention, so an image is read into
+two memories: the key-value rows of the visual tokens in the attention layers, and a fixed-size recurrent state
+(plus a short convolution cache) in the GDN layers. We read the prompt in two stages, alter exactly one memory once
+right after the last image token, and measure how much of the image's accuracy gain survives:
 
-## 논문 표·그림 재생성
+```
+retained = (acc_cond − acc_blind) / (acc_full − acc_blind)      dataset-level, paired bootstrap 95% CI
+```
+
+Main findings on Qwen3.5-0.8B (full subsets; `results/mac/`):
+
+| intervention after the image | DocVQA | ChartQA | TextVQA | POPE |
+|---|---|---|---|---|
+| remove visual KV rows (state kept) | 0.02 | 0.03 | 0.07 | 0.54 |
+| zero recurrent state (conv cache kept) | 0.97 | 0.66 | 0.93 | 0.91 |
+| zero recurrent state and conv cache | 0.69 | 0.33 | 0.69 | 0.48 |
+| remove KV rows, state and conv cache | −0.01 | −0.01 | −0.01 | −0.02 |
+| 4-bit KV + 6-bit state | 1.00 | 0.96 | 1.00 | 0.99 |
+
+- Reading tasks depend on the visual KV rows; object presence (POPE) is partly carried by the state.
+- The convolution cache is a third carrier of visual information.
+- After reading, 4-bit KV and a 6-bit state keep the gain within the bootstrap intervals; at equal KV cost,
+  quantizing every visual token beats keeping fewer tokens.
+- A 100-sample check on Qwen3.5-4B (`results/colab/`) agrees.
+
+Confidence intervals and all other conditions are in [`paper/tables/`](paper/tables).
+
+## Installation
+
+Python ≥ 3.10. Quantization and noise come from [hybridquant](https://github.com/skytinstone/hybridquant), imported
+unchanged; the results were produced with hybridquant commit `405a86a` (recorded in every result line).
+
+```bash
+git clone https://github.com/skytinstone/twomemories.git && cd twomemories
+python -m venv .venv && source .venv/bin/activate
+pip install "hybridquant @ git+https://github.com/skytinstone/hybridquant.git@405a86a"
+pip install -e ".[analysis,dev]"
+pytest -q          # CPU smoke tests on a tiny random model, no download
+```
+
+## Reproducing the tables and figures (no GPU)
 
 ```bash
 python analysis/make_tables.py --model Qwen/Qwen3.5-0.8B --results results/mac --allow-local --out paper/tables/Qwen3.5-0.8B
+python analysis/make_tables.py --model Qwen/Qwen3.5-4B   --results results/colab --out paper/tables/Qwen3.5-4B
 python analysis/figures.py --model Qwen/Qwen3.5-0.8B --results results/mac --allow-local --out paper/figures/retained_Qwen3.5-0.8B.pdf
 python analysis/paper_figures.py --allow-local
-python analysis/make_tables.py --model Qwen/Qwen3.5-4B --results results/colab --out paper/tables/Qwen3.5-4B
-python scripts/check_twostage.py   # 두 단계 vs 단일 prefill (results/checks/)
+python scripts/check_twostage.py    # two-stage vs single-pass prefill check (results/checks/)
 ```
 
-## 로컬 검증 (맥, MPS)
+`--allow-local` admits rows run on MPS/CPU; the 0.8B experiments ran on an Apple-silicon laptop.
+
+## Re-running the experiments
+
+Each phase is a config in `configs/`; the runner resumes from existing result lines.
+
+| config | content |
+|---|---|
+| `phase1_probe` | one-sided ablations of KV / state (zero, noise, 4/8-bit) |
+| `phase2_bits` | bit-width grid on both memories, with and without error feedback |
+| `phase3_tokens` | visual-token deletion × KV bits at equal cost |
+| `phase5_channels` | clean removal: KV drop, state + conv cache zero |
+| `core4b` | key conditions on Qwen3.5-4B, 100 samples per task |
 
 ```bash
-python3.11 -m venv .venv && source .venv/bin/activate
-pip install -e ../path/to/hybridquant -e ".[dev]"
-
-pytest -q                                                            # 1) tiny 모델 CPU 스모크 14개
-python scripts/check_l1.py                                           # 2) 0.8B 실모델 L1 점검
-python scripts/run_phase.py --phase preflight --limit 5 --out results/local   # 3) 0.8B 4태스크 × 5조건
+python scripts/run_phase.py --phase phase1_probe --model Qwen/Qwen3.5-0.8B --out results/mine --dry-run
+python scripts/run_phase.py --phase phase1_probe --model Qwen/Qwen3.5-0.8B --out results/mine
 ```
 
-## Colab 실행 절차
+Evaluation subsets (DocVQA val 200, ChartQA test 200, TextVQA val 200, POPE test 300) are fixed by sample id and
+dataset revision in `configs/subsets/`. Models and datasets are downloaded from the Hugging Face Hub.
 
-1. GitHub fine-grained PAT 발급: 저장소 `twomemories`, `hybridquant` 두 개만, 권한 Contents read/write, 만료 90일. Colab 왼쪽 열쇠(Secrets)에 이름 `GH_TOKEN`으로 등록하고 노트북 접근 허용. 토큰 값은 레포·문서·셀에 적지 않는다.
-2. Google Drive에 `MyDrive/twomemories/` 폴더가 없어도 된다(setup이 `results/`를 만든다). HF 캐시는 Drive가 아니라 Colab 로컬 디스크 `/content/hf_cache`에 두며 세션마다 다시 받는다(D-18).
-3. Colab에서 `notebooks/colab_runner.ipynb`를 연다(GitHub 탭, 비공개 레포 접근 허용). 런타임 GPU 선택.
-4. 셀 1–5 실행: Drive 마운트 → setup → `v0.3-channels` 체크아웃 → 4B preflight(22조건 × 4태스크 × 5샘플) → 셀당 초, VRAM 피크, phase별 예상 유닛.
-5. 5번 결과를 보고 승인한 뒤에만 셀 6에서 `APPROVED = True`로 바꿔 실행한다. `run_all.sh`가 백그라운드로 phase 1→5를 돌고, phase마다 결과와 표·그림(`paper/tables/<모델>/`, `paper/figures/retained_<모델>.{pdf,png}`, `paper/report_<모델>.md`)을 `results/<tag>` 브랜치로 push한다. 로그는 `MyDrive/twomemories/logs/run_all.log`.
-6. 셀 7(모니터)을 켜 둔다. 3초마다 전체·phase별 진행률(%), 현재 단계, 완료 예정 시각(KST), 유닛/상한, 최근 셀(마지막 줄 이후 경과 초), GPU, 로그 끝 줄을 보여준다. 셀 7을 멈춰도 실험은 계속된다. 셀 8은 실험 중지.
+## Repository layout
 
-### 세션이 끊겼을 때
+```
+src/twomem/     model loading, two-stage prefill, interventions (quant), token deletion,
+                cache-size accounting (budget), data loaders, metrics and paired bootstrap, cell runner
+configs/        phase configs and fixed evaluation subsets
+scripts/        run_phase / run_cell, sanity checks (check_l1, check_l2, check_twostage), Colab helpers
+analysis/       tables, figures, per-model report
+results/        raw per-sample JSONL: mac/ (0.8B, paper), colab/ (4B, paper), checks/;
+                local/ is a 5-sample path check and is not used in the paper
+paper/          LaTeX sources, figures and tables
+docs/           research log in Korean: assumptions, decision log, experiment log, Colab runbook
+```
 
-새 세션에서 셀 **1 → 2 → 3 → 6(APPROVED = True) → 7**. 결과는 샘플마다 Drive에 쓰이므로 끝난 셀·phase는 모델 로드 없이 건너뛰고, 끊긴 셀의 남은 샘플부터 이어 돈다. 결과 브랜치 push는 이전 세션이 push한 커밋 위에 이어 붙는다(fast-forward).
+Each result line stores the git commit of this repository and of hybridquant, the condition, cache sizes, the
+greedy answer, its task score and the teacher-forced loss of the reference answer.
 
-### 끝난 뒤
+</details>
 
-맥에서 `results/<tag>` 브랜치를 main에 병합하고, `analysis/`로 표·그림을 다시 만들어 논문(`paper/`)에 넣는다.
+<details>
+<summary><b>한국어</b></summary>
 
-Colab에서는 코드를 고치지 않는다. 수정은 맥에서 하고 새 태그를 push한 뒤 셀 3에서 다시 체크아웃한다.
+논문의 코드, 설정, 평가 subset id, 샘플별 원시 결과를 담은 저장소입니다(IEEE Transactions on Circuits and Systems
+for Video Technology 심사 중). 논문의 모든 표와 그림은 이 저장소의 `results/` 파일만으로 GPU 없이 다시 만들 수
+있습니다.
+
+## 요약
+
+Qwen3.5 같은 하이브리드 VLM은 Gated DeltaNet(GDN) 층과 softmax attention 층을 번갈아 쌓습니다. 그래서 이미지는 두
+메모리에 기록됩니다. attention 층의 시각 토큰 KV 행, 그리고 GDN 층의 고정 크기 recurrent state(와 짧은 convolution
+cache)입니다. 프롬프트를 두 단계로 읽고, 마지막 이미지 토큰 직후 한 메모리만 한 번 바꾼 뒤, 이미지가 준 정확도
+이득이 얼마나 남는지 잽니다.
+
+```
+retained = (acc_cond − acc_blind) / (acc_full − acc_blind)      데이터셋 수준, 대응 부트스트랩 95% CI
+```
+
+Qwen3.5-0.8B 주요 결과(전체 subset, `results/mac/`):
+
+| 이미지 직후 개입 | DocVQA | ChartQA | TextVQA | POPE |
+|---|---|---|---|---|
+| 시각 KV 행 제거 (state 유지) | 0.02 | 0.03 | 0.07 | 0.54 |
+| recurrent state 0 (conv cache 유지) | 0.97 | 0.66 | 0.93 | 0.91 |
+| recurrent state와 conv cache 0 | 0.69 | 0.33 | 0.69 | 0.48 |
+| KV 행·state·conv cache 모두 제거 | −0.01 | −0.01 | −0.01 | −0.02 |
+| KV 4bit + state 6bit | 1.00 | 0.96 | 1.00 | 0.99 |
+
+- 읽기 태스크는 시각 KV 행에 의존하고, 물체 존재 판단(POPE)은 일부를 state가 운반합니다.
+- convolution cache가 시각 정보를 나르는 세 번째 통로입니다.
+- 읽은 뒤에는 KV 4bit와 state 6bit로도 이득이 부트스트랩 구간 안에서 유지됩니다. 같은 KV 비용이면 토큰을 줄이는
+  것보다 모든 시각 토큰을 양자화하는 편이 훨씬 낫습니다.
+- Qwen3.5-4B 100샘플 확인(`results/colab/`)도 같은 결론입니다.
+
+신뢰구간과 나머지 조건은 [`paper/tables/`](paper/tables)에 있습니다.
+
+## 설치
+
+Python 3.10 이상. 양자화와 노이즈는 [hybridquant](https://github.com/skytinstone/hybridquant)를 수정 없이 import해
+씁니다. 결과는 hybridquant 커밋 `405a86a`로 만들었습니다(모든 결과 줄에 기록).
+
+```bash
+git clone https://github.com/skytinstone/twomemories.git && cd twomemories
+python -m venv .venv && source .venv/bin/activate
+pip install "hybridquant @ git+https://github.com/skytinstone/hybridquant.git@405a86a"
+pip install -e ".[analysis,dev]"
+pytest -q          # 작은 랜덤 모델로 CPU 스모크 테스트, 다운로드 없음
+```
+
+## 표·그림 재생성 (GPU 불필요)
+
+```bash
+python analysis/make_tables.py --model Qwen/Qwen3.5-0.8B --results results/mac --allow-local --out paper/tables/Qwen3.5-0.8B
+python analysis/make_tables.py --model Qwen/Qwen3.5-4B   --results results/colab --out paper/tables/Qwen3.5-4B
+python analysis/figures.py --model Qwen/Qwen3.5-0.8B --results results/mac --allow-local --out paper/figures/retained_Qwen3.5-0.8B.pdf
+python analysis/paper_figures.py --allow-local
+python scripts/check_twostage.py    # 두 단계 vs 단일 prefill 점검 (results/checks/)
+```
+
+`--allow-local`은 MPS/CPU에서 돌린 결과 줄을 허용합니다. 0.8B 실험은 Apple silicon 노트북에서 돌렸습니다.
+
+## 실험 다시 돌리기
+
+phase마다 `configs/`에 설정이 있고, 실행기는 이미 있는 결과 줄부터 이어서 돕니다.
+
+| 설정 | 내용 |
+|---|---|
+| `phase1_probe` | KV / state 한쪽 개입 (zero, noise, 4/8bit) |
+| `phase2_bits` | 두 메모리의 비트 폭 격자, error feedback 유무 |
+| `phase3_tokens` | 같은 비용에서 시각 토큰 삭제 × KV 비트 |
+| `phase5_channels` | 깨끗한 제거: KV drop, state + conv cache 0 |
+| `core4b` | Qwen3.5-4B 핵심 조건, 태스크당 100샘플 |
+
+```bash
+python scripts/run_phase.py --phase phase1_probe --model Qwen/Qwen3.5-0.8B --out results/mine --dry-run
+python scripts/run_phase.py --phase phase1_probe --model Qwen/Qwen3.5-0.8B --out results/mine
+```
+
+평가 subset(DocVQA val 200, ChartQA test 200, TextVQA val 200, POPE test 300)은 `configs/subsets/`에 샘플 id와
+데이터셋 revision으로 고정돼 있습니다. 모델과 데이터는 Hugging Face Hub에서 받습니다. 4B를 Colab에서 돌린 절차는
+[`docs/colab_runbook.md`](docs/colab_runbook.md)에 있습니다.
 
 ## 구조
 
 ```
-src/twomem/   model(로드·인코딩·2단 forward) quant(개입) tokens(토큰 삭제) budget(MB 회계)
-              data(subset 로더) metrics(NLL·점수·retained) runner(셀 실행·resume)
-scripts/      check_l1 check_l2 make_subsets run_cell run_phase run_all.sh status colab_setup.sh
-configs/      phase*.yaml preflight.yaml compute.yaml subsets/*.json
-analysis/     schema make_tables figures report
-docs/         assumptions(전제 확인) decision_log experiment_log
+src/twomem/     모델 로드, 2단 prefill, 개입(quant), 토큰 삭제, 캐시 크기 회계(budget),
+                데이터 로더, 지표와 대응 부트스트랩, 셀 실행기
+configs/        phase 설정과 고정 평가 subset
+scripts/        run_phase / run_cell, 점검(check_l1, check_l2, check_twostage), Colab 보조
+analysis/       표, 그림, 모델별 보고서
+results/        샘플별 원시 JSONL: mac/(0.8B, 논문), colab/(4B, 논문), checks/;
+                local/은 5샘플 경로 검증용이며 논문에 쓰지 않음
+paper/          LaTeX 원고, 그림, 표
+docs/           연구 기록(한국어): 전제, 결정 기록, 실험 기록, Colab 절차
 ```
 
-## 라이선스
+결과 줄마다 이 저장소와 hybridquant의 커밋, 조건, 캐시 크기, greedy 답, 태스크 점수, 정답의 teacher-forced loss가
+기록됩니다.
 
-MIT. 데이터셋 라이선스는 `docs/assumptions.md` "데이터" 절.
+</details>
+
+## Citation
+
+```bibtex
+@misc{shin2026locating,
+  title  = {Locating Visual Information in Hybrid Linear-Attention Vision-Language Models:
+            Training-Free Interventions on the KV Cache, Recurrent State and Convolution Cache},
+  author = {Shin, Minseok},
+  year   = {2026},
+  note   = {Manuscript under review},
+  url    = {https://github.com/skytinstone/twomemories}
+}
+```
+
+## License
+
+Code: MIT. The datasets (DocVQA, ChartQA, TextVQA, POPE) and Qwen3.5 weights are under their own licenses; see
+`docs/assumptions.md`.
